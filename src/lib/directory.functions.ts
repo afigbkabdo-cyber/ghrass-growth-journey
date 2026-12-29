@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizePhone, phoneToEmail } from "./phone";
 
 export interface ClassRow {
   id: string;
@@ -350,7 +351,7 @@ export const updateChild = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** تعديل بيانات التواصل لولي أمر (الاسم ورقم الجوال) — للإدارة فقط (RLS). */
+/** تعديل بيانات التواصل لولي أمر مع مزامنة رقم الدخول — للإدارة فقط. */
 export const updateProfileContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
@@ -363,10 +364,52 @@ export const updateProfileContact = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    const { data: roles, error: rolesError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId);
+    if (rolesError) throw new Error("تعذر التحقق من الصلاحيات.");
+    if (!(roles ?? []).some((r) => r.role === "admin" || r.role === "super_admin")) {
+      throw new Error("هذه العملية متاحة للإدارة فقط.");
+    }
+
+    const rawPhone = data.phone?.trim() ?? "";
+    const phone = rawPhone ? normalizePhone(rawPhone) : null;
+    if (rawPhone && !phone) throw new Error("رقم الجوال غير صحيح. استخدم الصيغة 05XXXXXXXX.");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let previousEmail: string | null = null;
+    let nextEmail: string | null = null;
+
+    if (phone) {
+      const { data: authData, error: authReadError } = await supabaseAdmin.auth.admin.getUserById(data.id);
+      if (authReadError || !authData.user) throw new Error("تعذر العثور على حساب المصادقة.");
+      previousEmail = authData.user.email ?? null;
+      nextEmail = phoneToEmail(phone);
+      if (previousEmail !== nextEmail) {
+        const { error: authError } = await supabaseAdmin.auth.admin.updateUserById(data.id, {
+          email: nextEmail,
+          email_confirm: true,
+        });
+        if (authError) {
+          throw new Error(
+            authError.message.toLowerCase().includes("already")
+              ? "يوجد حساب مسجّل بهذا الرقم."
+              : "تعذر تحديث رقم الدخول.",
+          );
+        }
+      }
+    }
+
     const { error } = await context.supabase
       .from("profiles")
-      .update({ full_name: data.fullName, phone: data.phone || null })
+      .update({ full_name: data.fullName, phone })
       .eq("id", data.id);
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (previousEmail && nextEmail && previousEmail !== nextEmail) {
+        await supabaseAdmin.auth.admin.updateUserById(data.id, { email: previousEmail, email_confirm: true });
+      }
+      throw new Error(error.message);
+    }
     return { ok: true };
   });
