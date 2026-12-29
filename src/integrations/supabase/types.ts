@@ -31,6 +31,7 @@ export type Database = {
           updated_at: string
           value_id: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string
           activity_time?: string | null
@@ -85,6 +86,7 @@ export type Database = {
           activity_id: string
           class_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           class_id: string
@@ -117,6 +119,7 @@ export type Database = {
           id: string
           path: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           created_at?: string
@@ -151,6 +154,7 @@ export type Database = {
           tone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           body?: string
@@ -186,6 +190,7 @@ export type Database = {
           recorded_by: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           check_in?: string | null
           check_out?: string | null
@@ -229,6 +234,7 @@ export type Database = {
           guardian_id: string
           relation: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           guardian_id: string
@@ -265,6 +271,7 @@ export type Database = {
           domain: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           body: string
@@ -308,6 +315,7 @@ export type Database = {
           session_period: string | null
           stage: string
         }
+        ComputedFields: never
         Insert: {
           allergies?: string | null
           allergies_en?: string | null
@@ -358,6 +366,7 @@ export type Database = {
           name_en: string | null
           stage: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -398,10 +407,11 @@ export type Database = {
           recorded_by: string | null
           sleep_end: string | null
           sleep_start: string | null
-          sleeps: Json
+          sleeps: NonNullable<Json>
           slept: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bathroom_count?: number
           bathroom_notes?: string | null
@@ -425,7 +435,7 @@ export type Database = {
           recorded_by?: string | null
           sleep_end?: string | null
           sleep_start?: string | null
-          sleeps?: Json
+          sleeps?: NonNullable<Json>
           slept?: boolean
           updated_at?: string
         }
@@ -452,7 +462,7 @@ export type Database = {
           recorded_by?: string | null
           sleep_end?: string | null
           sleep_start?: string | null
-          sleeps?: Json
+          sleeps?: NonNullable<Json>
           slept?: boolean
           updated_at?: string
         }
@@ -477,6 +487,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id?: string | null
           created_at?: string
@@ -516,7 +527,7 @@ export type Database = {
       }
       messages: {
         Row: {
-          attachments: Json
+          attachments: NonNullable<Json>
           body: string
           created_at: string
           id: string
@@ -525,8 +536,9 @@ export type Database = {
           sender_role: string
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
-          attachments?: Json
+          attachments?: NonNullable<Json>
           body: string
           created_at?: string
           id?: string
@@ -536,7 +548,7 @@ export type Database = {
           thread_id: string
         }
         Update: {
-          attachments?: Json
+          attachments?: NonNullable<Json>
           body?: string
           created_at?: string
           id?: string
@@ -573,6 +585,7 @@ export type Database = {
           tagline_en: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string
           city_en?: string
@@ -625,6 +638,7 @@ export type Database = {
           title: string
           title_en: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           body_en: string
@@ -690,6 +704,7 @@ export type Database = {
           phone: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -725,6 +740,7 @@ export type Database = {
           title_en: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           at_time?: string | null
           class_id: string
@@ -768,6 +784,7 @@ export type Database = {
           log_date: string
           marked_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -802,6 +819,7 @@ export type Database = {
           log_date: string
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           check_in?: string
           check_out?: string | null
@@ -831,6 +849,7 @@ export type Database = {
           class_id: string
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           teacher_id: string
@@ -862,6 +881,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -899,6 +919,7 @@ export type Database = {
           updated_at: string
           week_start: string | null
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean
           at_home?: string[]
